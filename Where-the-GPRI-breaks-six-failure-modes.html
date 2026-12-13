@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the GPRI breaks</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#161c2c;--body:#2a3245;--muted:#66708a;--accent:#6B3FE7;--accent-soft:#efeaff;--red:#bf3a30;--red-soft:#fbeceb;--amber:#b9770e;--green:#1e7d4f;--paper:#f6f5f2;--card:#fff;--line:#e4e2dc}
+*{box-sizing:border-box;margin:0}
+body{background:#e9eae6;font-family:Inter,system-ui,sans-serif;color:var(--body);padding:18px 10px}
+.poster{max-width:1180px;margin:0 auto;background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #16203a1f}
+header{background:var(--ink);color:#fff;padding:26px 30px 22px;display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.h-left{flex:1 1 440px}
+.kicker{font-size:11px;letter-spacing:2.2px;font-weight:700;color:#b6a6f5;text-transform:uppercase}
+h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(26px,4vw,40px);line-height:1.05;margin:8px 0 8px}
+.sub{font-size:13.5px;color:#c3c9d8;max-width:560px}
+.verdict{display:inline-block;margin-top:12px;background:#6b3fe733;border:1px solid #6b3fe799;color:#e4dcff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px}
+.stat{flex:0 1 300px;background:#fff;color:var(--ink);border-radius:14px;padding:16px 18px;align-self:center}
+.stat .big{font-family:'Space Grotesk';font-size:46px;font-weight:700;color:var(--accent);line-height:1}
+.stat p{font-size:12px;margin-top:6px;color:var(--muted);line-height:1.45}
+.formula{margin:16px 22px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 18px;display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
+.chip{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--accent-soft);color:#3d2a86;padding:6px 10px;border-radius:8px}
+.chip.warn{background:var(--red-soft);color:var(--red)}
+.band-chips{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:600}
+.band-chips span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fbfaf8}
+.small-print{flex-basis:100%;font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px 13px;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 6px 18px #16203a14;transform:translateY(-2px)}
+.num{font-family:'Space Grotesk';font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px}
+h2{font-family:'Space Grotesk';font-size:16.5px;color:var(--ink);margin:3px 0 8px}
+.viz{margin:4px 0 8px}
+.cap{font-size:12px;line-height:1.5;color:var(--body)}
+.cap b{color:var(--ink)}
+.stamp{display:inline-block;font-size:11px;font-weight:700;color:var(--green);border:1.5px solid var(--green);border-radius:7px;padding:3px 8px;margin-bottom:6px}
+.stamp small{display:block;font-weight:600;color:var(--muted);border:0;padding:0;margin-top:2px}
+.statrow{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+.statrow .r{display:flex;align-items:baseline;gap:9px;font-size:13px;font-weight:600}
+.arrow{font-family:'Space Grotesk';font-size:17px;font-weight:700}
+.up-red{color:var(--red)}.up-grey{color:var(--muted)}.down-purple{color:var(--accent);font-size:15px}
+.eq{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}
+.link{font-size:11px;font-weight:600;background:#f4f2fb;border:1px solid #ddd6f3;color:#3d2a86;border-radius:8px;padding:5px 8px;line-height:1.3}
+.link.bad{background:var(--red-soft);border:1.5px dashed var(--red);color:var(--red)}
+.gap{position:relative;font-weight:700;color:var(--red);font-size:13px;padding:0 2px}
+.gap i{position:absolute;top:-7px;right:-6px;font-style:normal;font-size:9px;background:var(--red);color:#fff;border-radius:50%;width:13px;height:13px;line-height:13px;text-align:center}
+.dials{display:flex;align-items:center;gap:10px;margin:6px 0 4px;flex-wrap:wrap}
+.dial{flex:1;text-align:center;min-width:105px}
+.dial .val{font-family:'Space Grotesk';font-weight:700;font-size:20px}
+.dial .lab{font-size:10.5px;color:var(--muted)}
+.same{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;text-align:center}
+.domains{display:flex;gap:8px;margin:10px 0 8px;flex-wrap:wrap}
+.dom{flex:1;min-width:76px;border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;font-size:10.5px;font-weight:600;color:var(--ink)}
+.dom svg{display:block;margin:0 auto 4px;stroke:var(--ink)}
+.mark{font-weight:800}
+.takeaway{background:var(--ink);color:#fff;margin:2px 0 0;padding:22px 30px 20px}
+.rule{font-family:'Space Grotesk';font-size:clamp(16px,2.3vw,21px);line-height:1.3;max-width:900px}
+.rule em{color:#b6a6f5;font-style:normal}
+.use-grid{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+.use{flex:1;min-width:240px;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5}
+.use.yes{background:#ffffff14;border:1px solid #ffffff2e}
+.use.no{background:#bf3a3022;border:1px solid #bf3a3066}
+.use h3{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:6px}
+.use.yes h3{color:#8fd6b1}.use.no h3{color:#f0a49d}
+.replace{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.replace span{flex:1;min-width:200px;background:#ffffff10;border:1px solid #ffffff24;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.45;color:#dfe3ee}
+.replace b{color:#fff}
+footer{padding:12px 30px 18px;font-size:11px;color:var(--muted);background:var(--ink);color:#8d96ad}
+@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}header{padding:22px 20px}.formula{margin:14px 14px 0}.grid{padding:14px}.takeaway,footer{padding-left:20px;padding-right:20px}}
+</style>
+</head>
+<body>
+<div class="poster">
+
+<header>
+  <div class="h-left">
+    <div class="kicker">WestJet Group · Safety Intelligence · executive discussion paper</div>
+    <h1>Where the GPRI breaks</h1>
+    <div class="sub">Six ways the Group Predictive Risk Index can move while operational risk does not — each taken from the methodology's own arithmetic (Rev. 000, 09FEB2023).</div>
+    <span class="verdict">Verdict: a CRS prioritisation signal — not a validated probability of catastrophe</span>
+  </div>
+  <div class="stat">
+    <div class="big">0.97</div>
+    <p>The annual score produced when October and November each ran <b>1.30</b> — above the line the methodology calls "unacceptable". Two bad months disappear. <i>(Illustrative, from the documented formula.)</i></p>
+  </div>
+</header>
+
+<section class="formula">
+  <span class="chip">GPRI = accumulated Risk Units ÷ accumulated Risk Budget</span>
+  <span class="chip">Budget = flown flights × 0.00001</span>
+  <div class="band-chips">
+    <span>≤ 1.00 → Level 1</span><span>1.01–2.00 → Level 2</span><span>&gt;2.01 → Level 3</span>
+  </div>
+  <div class="small-print">Any output above 1.00 is already "unacceptable — action shall be taken by Senior Leaders immediately" (p. 9), so the operative decision rule is the 1.00 line. Assumption under it all: <b>1,000 Risk Units ≡ 1 catastrophic event</b> — stated as an assumption (§1.3), never demonstrated.</div>
+</section>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="num">01</div><h2>The reset erases history</h2>
+    <div class="viz"><svg viewBox="0 0 344 168" width="100%" role="img" aria-label="Cumulative GPRI rising to 1.10 in December, then reset">
+      <line x1="8" y1="148" x2="336" y2="148" stroke="#e4e2dc"/>
+      <line x1="8" y1="64" x2="336" y2="64" stroke="#c0392b" stroke-dasharray="4 4" opacity=".55"/>
+      <text x="10" y="60" font-size="8.5" fill="#bf3a30">1.00 "unacceptable"</text>
+      <text x="2" y="67" font-size="8" fill="#66708a">1.0</text>
+      <polyline points="16,95.9 40,92.6 64,89.2 88,85.8 112,81.6 136,77.4 160,73.2 184,69 208,65.7 232,61.5 256,58.1 280,55.6" fill="none" stroke="#6B3FE7" stroke-width="2.5"/>
+      <line x1="294" y1="30" x2="294" y2="146" stroke="#66708a" stroke-dasharray="3 4"/>
+      <text x="285" y="24" font-size="8.5" fill="#66708a">reset</text>
+      <line x1="280" y1="55.6" x2="308" y2="118.6" stroke="#66708a" stroke-dasharray="3 4" opacity=".7"/>
+      <polyline points="308,118.6 330,70.7" fill="none" stroke="#6B3FE7" stroke-width="2" opacity=".55"/>
+      <circle cx="280" cy="55.6" r="4.5" fill="#bf3a30"><title>December cumulative: 1.10 — built on 12 months of data</title></circle>
+      <circle cx="308" cy="118.6" r="4.5" fill="#6B3FE7"><title>January cumulative: 0.35 — one month of units and budget, same operation (illustrative)</title></circle>
+      <circle cx="330" cy="70.7" r="4" fill="#6B3FE7" opacity=".55"><title>February cumulative: 0.92 — swings on single heavily weighted events</title></circle>
+      <text x="262" y="47" font-size="9" font-weight="700" fill="#bf3a30">1.10</text>
+      <text x="298" y="134" font-size="9" font-weight="700" fill="#6B3FE7">0.35</text>
+      <text x="270" y="160" font-size="8.5" fill="#66708a">Dec</text><text x="300" y="160" font-size="8.5" fill="#66708a">Jan</text><text x="324" y="160" font-size="8.5" fill="#66708a">Feb</text>
+    </svg></div>
+    <p class="cap">The score accumulates all year, then <b>everything resets each January</b>. A 12-month reading meets a 1-month estimate: December and January are not comparable, and early-year values swing on <b>one heavily weighted event</b>.</p>
+  </div>
+
+  <div class="card">
+    <div class="num">02</div><h2>Two bad months disappear</h2>
+    <div class="stamp">Annual read: 0.97 → "Level 1" → no action required<small>while October and November each ran 1.30</small></div>
+    <div class="viz"><svg viewBox="0 0 320 178" width="100%" role="img" aria-label="Monthly bars with two red months above the threshold and a cumulative bar at 0.97">
+      <line x1="8" y1="150" x2="312" y2="150" stroke="#e4e2dc"/>
+      <line x1="8" y1="66" x2="312" y2="66" stroke="#bf3a30" stroke-dasharray="4 4" opacity=".6"/>
+      <text x="8" y="60" font-size="8.5" fill="#bf3a30">&gt;1.00 = "unacceptable"</text>
+      <line x1="266" y1="34" x2="266" y2="150" stroke="#66708a" stroke-dasharray="2 4"/>
+      <g fill="#b7abdd"><rect x="12" y="74.4" width="16" height="75.6" rx="2"/><rect x="35" y="74.4" width="16" height="75.6" rx="2"/><rect x="58" y="74.4" width="16" height="75.6" rx="2"/><rect x="81" y="74.4" width="16" height="75.6" rx="2"/><rect x="104" y="74.4" width="16" height="75.6" rx="2"/><rect x="127" y="74.4" width="16" height="75.6" rx="2"/><rect x="150" y="74.4" width="16" height="75.6" rx="2"/><rect x="173" y="74.4" width="16" height="75.6" rx="2"/><rect x="196" y="74.4" width="16" height="75.6" rx="2"/></g>
+      <g><rect x="219" y="40.8" width="16" height="109.2" rx="2" fill="#bf3a30"><title>October: 1.30 — 30% above the unacceptable line</title></rect>
+      <rect x="242" y="40.8" width="16" height="109.2" rx="2" fill="#bf3a30"><title>November: 1.30 — 30% above the unacceptable line</title></rect></g>
+      <rect x="276" y="68.5" width="22" height="81.5" rx="2" fill="#6B3FE7"><title>Cumulative after 11 months: (9 × 0.90 + 1.30 + 1.30) ÷ 11 = 0.97 — reads Level 1</title></rect>
+      <text x="215" y="36" font-size="8.5" font-weight="700" fill="#bf3a30">1.30</text><text x="238" y="36" font-size="8.5" font-weight="700" fill="#bf3a30">1.30</text>
+      <text x="278" y="63" font-size="9.5" font-weight="700" fill="#6B3FE7">0.97</text>
+      <g font-size="7.5" fill="#66708a" text-anchor="middle"><text x="20" y="162">J</text><text x="43" y="162">F</text><text x="66" y="162">M</text><text x="89" y="162">A</text><text x="112" y="162">M</text><text x="135" y="162">J</text><text x="158" y="162">J</text><text x="181" y="162">A</text><text x="204" y="162">S</text><text x="227" y="162">O</text><text x="250" y="162">N</text><text x="287" y="162" font-weight="700">cum.</text></g>
+    </svg></div>
+    <p class="cap">Months run at <b>0.90</b>, then two straight months at <b>1.30</b>. Cumulative: (9×0.90 + 2×1.30) ÷ 11 = <b>0.97</b> — still "acceptable". <b>Recent deterioration is diluted by earlier months.</b> <i>(Illustrative.)</i></p>
+  </div>
+
+  <div class="card">
+    <div class="num">03</div><h2>Growth looks like improvement</h2>
+    <div class="statrow">
+      <div class="r"><span class="arrow up-red">↑</span> +20% weighted events recorded <span class="arrow up-red">↑</span></div>
+      <div class="r"><span class="arrow up-grey">↑</span> +30% flights flown <span class="arrow up-grey">↑</span></div>
+      <div class="r"><span class="arrow down-purple">↓</span> GPRI <b>−7.7%</b> — reads as "safer"</div>
+    </div>
+    <div class="eq">1.20 ÷ 1.30 = 0.923 → score falls while recorded problems grow. <i>(Illustrative.)</i></div>
+    <p class="cap" style="margin-top:8px">Fewer events <i>per flight</i> is not "less catastrophic risk" for ramp damage, worker injury or maintenance exposure — <b>the activity mix changed too</b>. The methodology never maps exposure per domain.</p>
+  </div>
+
+  <div class="card">
+    <div class="num">04</div><h2>The bridge to "catastrophe" is assumed</h2>
+    <div class="chain">
+      <span class="link">Hundreds of CRS descriptors ("factors") §1.1</span><span class="gap">→<i>!</i></span>
+      <span class="link">Severity × potential weights §1.2</span><span class="gap">→<i>!</i></span>
+      <span class="link">Risk Units ÷ (flights × 0.00001) §1.3</span>
+      <span class="link bad">no evidence link</span>
+      <span class="gap">→<i>!</i></span>
+      <span class="link bad">"probability of a catastrophic event" p.9</span>
+    </div>
+    <p class="cap">The document shows the <b>arithmetic</b>, not the <b>evidence</b>, connecting weighted reports to accident probability. §1.4's annual review of descriptors and weightings is <b>maintenance ✓ — prediction testing ✗</b>. Nobody has checked whether a higher GPRI ever preceded worse outcomes.</p>
+  </div>
+
+  <div class="card">
+    <div class="num">05</div><h2>The score follows reporting, not risk</h2>
+    <div class="dials">
+      <div class="dial"><svg viewBox="0 0 100 58" width="100%" role="img" aria-label="Dial at 0.85"><path d="M12 50 A38 38 0 0 1 88 50" fill="none" stroke="#e8e6f0" stroke-width="8" stroke-linecap="round"/><path d="M12 50 A38 38 0 0 1 41.1 13.1" fill="none" stroke="#b9770e" stroke-width="8" stroke-linecap="round"><title>GPRI 0.85 — under-reporting period (illustrative)</title></path><line x1="50" y1="50" x2="41.1" y2="13.1" stroke="#161c2c" stroke-width="2.5"/><circle cx="50" cy="50" r="3.5" fill="#161c2c"/></svg><div class="val" style="color:#b9770e">0.85</div><div class="lab">reporting chilled</div></div>
+      <div class="same">same<br>operation</div>
+      <div class="dial"><svg viewBox="0 0 100 58" width="100%" role="img" aria-label="Dial at 1.25"><path d="M12 50 A38 38 0 0 1 88 50" fill="none" stroke="#e8e6f0" stroke-width="8" stroke-linecap="round"/><path d="M12 50 A38 38 0 0 1 64.5 14.9" fill="none" stroke="#bf3a30" stroke-width="8" stroke-linecap="round"><title>GPRI 1.25 — reporting campaign, three reports per event (illustrative)</title></path><line x1="50" y1="50" x2="64.5" y2="14.9" stroke="#161c2c" stroke-width="2.5"/><circle cx="50" cy="50" r="3.5" fill="#161c2c"/></svg><div class="val" style="color:#bf3a30">1.25</div><div class="lab">reporting campaign — ×3 reports per event</div></div>
+    </div>
+    <p class="cap">Units scale with <b>reports and descriptors, not with events</b>. Normalizing by flights corrects volume — <b>not</b> reporting behaviour, duplicates, coding shifts or coverage. §1.1 sets <b>no completeness requirement</b> for CRS.</p>
+  </div>
+
+  <div class="card">
+    <div class="num">06</div><h2>"Operations" quietly means flights</h2>
+    <div class="chain">
+      <span class="link">1,000 units = 1 catastrophe (assumed)</span><span class="gap">+</span>
+      <span class="link">budget = flights × 0.00001</span><span class="gap">⇒</span>
+      <span class="link bad">"1 per 100,000,000 operations" = per 100,000,000 flights (p.9)</span>
+    </div>
+    <div class="domains">
+      <div class="dom"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 19h18M5 15l6-2 5-7 2 1-3 7 6 2-1 2-7-1-6 3z" stroke="#161c2c"/></svg>Flight <span class="mark" style="color:#1e7d4f">✓ natural unit</span></div>
+      <div class="dom"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="6" r="2.4"/><path d="M12 9v6M8 21l4-6 4 6" stroke="#161c2c"/></svg>Inflight <span class="mark" style="color:#b9770e">≈ sectors?</span></div>
+      <div class="dom"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 4l5 15H7z" stroke="#161c2c"/><path d="M5 21h14" stroke="#161c2c"/></svg>Airports <span class="mark" style="color:#bf3a30">? turns?</span></div>
+      <div class="dom"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z" stroke="#161c2c"/></svg>Security <span class="mark" style="color:#bf3a30">? events?</span></div>
+      <div class="dom"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 5V2M12 22v-3M5 12H2M22 12h-3M6.5 6.5L4.5 4.5M19.5 19.5l-2-2M17.5 6.5l2-2M4.5 19.5l2-2" stroke="#161c2c"/></svg>Tech Ops <span class="mark" style="color:#bf3a30">? labour hrs</span></div>
+    </div>
+    <p class="cap">The budget constant silently converts the 10⁻⁸ target into <b>flights</b>. Flight volume is a weak exposure proxy for <b>four of the five domains</b> the score claims to cover (§1.3.4).</p>
+  </div>
+
+</div>
+
+<section class="takeaway">
+  <p class="rule">If a score can improve without evidence that <em>harm fell</em> or <em>controls performed better</em>, it must not be called a safety-performance objective. <em>GPRI passes the arithmetic. It fails the test.</em></p>
+  <div class="use-grid">
+    <div class="use yes"><h3>Use GPRI as</h3>A cumulative CRS hotspot signal: investigate material movements by domain, with the 13-month dashboard as context — nothing more, pending validation.</div>
+    <div class="use no"><h3>Never as</h3>An executive objective · a probability of catastrophe · a management target · a Group-vs-airline comparison. Each use rewards fewer reports or redefined weights.</div>
+  </div>
+  <div class="replace">
+    <span><b>① Did harm change?</b> Validated serious outcomes, adjusted for exposure, counts and denominators shown together.</span>
+    <span><b>② Are critical controls working?</b> Performance at defined decision points — safe holds count as success, unknowns are not passes.</span>
+    <span><b>③ Can we act on the evidence?</b> Coverage, unknowns and reporting shifts disclosed; "insufficient evidence" is an allowed executive status.</span>
+  </div>
+</section>
+
+<footer>Source: GPRI Methodology Overview, Rev. 000, 09FEB2023 (§1.1–1.4, pp. 3–9). Figures marked "illustrative" are computed from the documented formula and threshold bands; they are not WestJet data.</footer>
+
+</div>
+</body>
+</html>

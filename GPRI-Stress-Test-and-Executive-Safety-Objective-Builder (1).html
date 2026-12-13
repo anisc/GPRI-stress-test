@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPRI Stress Test and Executive Safety Objective Builder</title>
+<style>
+:root{
+  --accent:#6B3FE7;
+  --accent-light:#f0ebff;
+  --ink:#152637;
+  --muted:#5c6b78;
+  --line:#d9e1e8;
+  --background:#f6f8fa;
+  --card:#ffffff;
+  --teal:#147b80;
+  --teal-light:#e8f5f3;
+  --red:#ad352d;
+  --red-light:#fff0ee;
+  --amber:#96600a;
+  --amber-light:#fff7e6;
+  --green:#23744e;
+  --green-light:#edf8f1;
+  --blue:#28658e;
+  --blue-light:#edf5fb;
+  --shadow:0 10px 30px rgba(21,38,55,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--background);
+  color:var(--ink);
+  font:15px/1.5 "Segoe UI",Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid rgba(107,63,231,.25);
+  outline-offset:2px;
+}
+.wrap{max-width:960px;margin:auto;padding:24px clamp(14px,3vw,28px) 36px}
+.hero{
+  display:grid;
+  grid-template-columns:1.4fr .6fr;
+  gap:24px;
+  align-items:end;
+  margin-bottom:20px;
+}
+.eyebrow{
+  margin:0 0 8px;
+  color:var(--accent);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+h1,h2,h3,p{margin-top:0}
+h1{
+  margin-bottom:12px;
+  max-width:670px;
+  font-size:clamp(33px,6vw,54px);
+  line-height:1.02;
+  letter-spacing:-.045em;
+}
+h2{
+  margin-bottom:8px;
+  font-size:clamp(22px,3.5vw,30px);
+  line-height:1.12;
+  letter-spacing:-.025em;
+}
+h3{margin-bottom:7px;font-size:17px;line-height:1.25}
+.subtitle{max-width:700px;margin-bottom:0;color:var(--muted);font-size:16px}
+.principle{
+  padding:17px;
+  background:var(--accent-light);
+  border-left:4px solid var(--accent);
+  border-radius:0 15px 15px 0;
+}
+.principle strong{display:block;margin-bottom:5px}
+.principle p{margin:0;color:#51466e;font-size:13px}
+.nav{
+  position:sticky;
+  top:8px;
+  z-index:20;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin:18px 0;
+  padding:6px;
+  background:rgba(255,255,255,.96);
+  border:1px solid var(--line);
+  border-radius:15px;
+  box-shadow:var(--shadow);
+}
+.nav button{
+  min-height:43px;
+  padding:9px;
+  color:var(--muted);
+  background:transparent;
+  border:0;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:800;
+}
+.nav button.active{color:#fff;background:var(--accent)}
+.panel{display:none}
+.panel.active{display:block}
+.card{
+  margin:14px 0;
+  padding:clamp(17px,3vw,25px);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:19px;
+  box-shadow:var(--shadow);
+}
+.section-number{
+  display:block;
+  margin-bottom:6px;
+  color:var(--teal);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.muted,.note,.source{color:var(--muted)}
+.note{font-size:13px}
+.small{font-size:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.control{
+  padding:13px;
+  background:#fafbfd;
+  border:1px solid #e4e9ee;
+  border-radius:13px;
+}
+.control label{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:8px;
+  font-size:12px;
+  font-weight:750;
+}
+.control output{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:800}
+input[type="range"]{width:100%;accent-color:var(--accent)}
+input[type="number"],select{
+  width:100%;
+  min-height:40px;
+  padding:8px 10px;
+  color:var(--ink);
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:9px;
+}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}
+.secondary-button{
+  min-height:38px;
+  padding:8px 12px;
+  color:var(--accent);
+  background:#fff;
+  border:1px solid #cfc1f3;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:800;
+}
+.secondary-button:hover{background:var(--accent-light)}
+.secondary-button.active{color:#fff;background:var(--accent);border-color:var(--accent)}
+.metric{
+  padding:17px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#fff;
+}
+.metric-label{
+  display:block;
+  margin-bottom:7px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.metric-value{
+  display:block;
+  margin-bottom:5px;
+  font-size:clamp(30px,5vw,44px);
+  font-weight:850;
+  line-height:1;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+.formula{
+  margin:10px 0 0;
+  color:var(--muted);
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+.meter{
+  position:relative;
+  height:18px;
+  margin:18px 0 6px;
+  overflow:hidden;
+  background:#e9eef2;
+  border-radius:999px;
+}
+.meter-fill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .2s}
+.meter-fill.warning{background:var(--red)}
+.meter-fill.control-fill{background:var(--teal)}
+.threshold{
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:33.333%;
+  width:2px;
+  background:var(--ink);
+}
+.axis{
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  width:max-content;
+  padding:5px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:850;
+  line-height:1.25;
+}
+.status:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+.status.action{color:var(--red);background:var(--red-light)}
+.status.insufficient{color:var(--amber);background:var(--amber-light)}
+.status.investigate{color:var(--blue);background:var(--blue-light)}
+.status.ontrack{color:var(--green);background:var(--green-light)}
+.status.neutral{color:var(--accent);background:var(--accent-light)}
+.callout{
+  margin-top:15px;
+  padding:14px 16px;
+  background:var(--teal-light);
+  border-left:4px solid var(--teal);
+  border-radius:0 13px 13px 0;
+}
+.callout strong{display:block;margin-bottom:4px}
+.callout p{margin:0;font-size:13px}
+.callout.warning{background:var(--amber-light);border-color:var(--amber)}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.mini-stat{padding:13px;background:#f7f9fb;border:1px solid var(--line);border-radius:12px}
+.mini-stat strong{display:block;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+.mini-stat span{display:block;margin-top:5px;color:var(--muted);font-size:11px;font-weight:700}
+.chart-layout{display:grid;grid-template-columns:30px 1fr;gap:8px;margin-top:20px}
+.y-labels{
+  height:175px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:10px;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.chart-frame{
+  position:relative;
+  height:200px;
+  padding-bottom:25px;
+  border-bottom:1px solid var(--line);
+  background:repeating-linear-gradient(to bottom,#e8edf1 0,#e8edf1 1px,transparent 1px,transparent 58px);
+}
+.threshold-line{
+  position:absolute;
+  top:58.333px;
+  left:0;
+  right:0;
+  border-top:2px dashed rgba(173,53,45,.65);
+  pointer-events:none;
+}
+.threshold-line span{
+  position:absolute;
+  right:2px;
+  top:-20px;
+  color:var(--red);
+  font-size:10px;
+  font-weight:800;
+}
+.bars{height:175px;display:flex;align-items:flex-end;gap:7px}
+.bar{
+  position:relative;
+  flex:1;
+  min-width:10px;
+  background:var(--accent);
+  border-radius:5px 5px 0 0;
+}
+.bar.current{background:var(--red)}
+.bar:after{
+  content:attr(data-value);
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 4px);
+  transform:translateX(-50%);
+  color:var(--muted);
+  font-size:9px;
+  font-weight:800;
+}
+.bar:before{
+  content:attr(data-tip);
+  position:absolute;
+  z-index:5;
+  left:50%;
+  bottom:calc(100% + 19px);
+  transform:translateX(-50%);
+  display:none;
+  padding:6px 8px;
+  color:#fff;
+  background:var(--ink);
+  border-radius:6px;
+  white-space:nowrap;
+  font-size:11px;
+}
+.bar:hover:before,.bar:focus:before{display:block}
+.bar-label{
+  position:absolute;
+  top:calc(100% + 18px);
+  left:50%;
+  transform:translateX(-50%);
+  color:var(--muted);
+  font-size:9px;
+  white-space:nowrap;
+}
+.failure-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.failure{padding:15px;border:1px solid var(--line);border-radius:14px}
+.failure h3{font-size:15px}
+.failure p{margin:0;color:var(--muted);font-size:13px}
+.objective-banner{
+  margin:14px 0;
+  padding:17px;
+  background:var(--accent-light);
+  border:1px solid #d9cdf7;
+  border-radius:14px;
+}
+.objective-banner p{margin:5px 0 0;font-size:17px;font-weight:700;line-height:1.4}
+.overall{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  margin:15px 0;
+  padding:16px;
+  background:#f8fafb;
+  border-left:5px solid var(--red);
+  border-radius:0 13px 13px 0;
+}
+.overall.incomplete{border-color:var(--amber)}
+.overall.good{border-color:var(--green)}
+.overall h3{margin-bottom:4px}
+.overall p{margin:0;color:var(--muted);font-size:13px}
+.risk-count{flex:none;text-align:right;font-size:12px;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{
+  padding:10px;
+  color:var(--muted);
+  background:#f1f4f7;
+  border-bottom:1px solid var(--line);
+  font-size:10px;
+  letter-spacing:.05em;
+  text-align:left;
+  text-transform:uppercase;
+}
+td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:12px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr[aria-selected="true"]{background:#faf8ff}
+.risk-button{
+  padding:0;
+  color:var(--ink);
+  background:none;
+  border:0;
+  text-align:left;
+  font-weight:800;
+  line-height:1.35;
+}
+.risk-button:hover{color:var(--accent);text-decoration:underline}
+.domain{display:block;margin-bottom:4px;color:var(--teal);font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.owner{display:block;margin-top:4px;color:var(--muted);font-size:10px;font-weight:400}
+.number{font-weight:850;font-variant-numeric:tabular-nums}
+.detail-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+.detail-item{padding:14px;background:#f8fafb;border:1px solid var(--line);border-radius:13px}
+.detail-item h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.detail-item p{margin:0;font-size:13px}
+.decision{
+  padding:15px;
+  background:var(--blue-light);
+  border-left:4px solid var(--blue);
+  border-radius:0 12px 12px 0;
+}
+.decision p{margin:8px 0 0;font-size:13px}
+.workshop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
+.field label{display:block;margin-bottom:5px;font-size:11px;font-weight:800}
+.field .hint{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.draft-objective{
+  margin-top:16px;
+  padding:17px;
+  background:var(--accent-light);
+  border:1px solid #d9cdf7;
+  border-radius:14px;
+}
+.draft-objective p{margin:7px 0 0;font-size:16px;line-height:1.5}
+.rule-list{margin:0;padding-left:20px;color:var(--muted);font-size:13px}
+.rule-list li{margin-bottom:7px}
+.error{min-height:20px;margin:9px 0 0;color:var(--red);font-size:12px;font-weight:700}
+.pill-note{
+  display:inline-block;
+  padding:5px 8px;
+  color:var(--accent);
+  background:var(--accent-light);
+  border-radius:999px;
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.footer{
+  margin-top:18px;
+  padding-top:14px;
+  color:var(--muted);
+  border-top:1px solid var(--line);
+  font-size:11px;
+}
+@media(max-width:760px){
+  .hero,.grid-2,.grid-3,.detail-grid{grid-template-columns:1fr}
+  .grid-4,.workshop-grid{grid-template-columns:1fr 1fr}
+  .hero{gap:14px}
+  .nav{top:4px}
+  .nav button{font-size:11px}
+  .failure-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .nav{grid-template-columns:1fr;position:static}
+  .mini-grid{grid-template-columns:1fr}
+  .overall,.detail-head{display:block}
+  .risk-count{margin-top:9px;text-align:left}
+  .score-table,.score-table tbody,.score-table tr,.score-table td{display:block;width:100%}
+  .score-table thead{display:none}
+  .score-table tr{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:13px}
+  .score-table td{display:grid;grid-template-columns:105px 1fr;gap:9px;padding:8px 0;border-bottom:1px solid #edf0f3}
+  .score-table td:last-child{border-bottom:0}
+  .score-table td:before{content:attr(data-label);color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase}
+  .table-wrap{overflow:visible}
+}
+@media(max-width:400px){
+  .grid-4,.workshop-grid{grid-template-columns:1fr}
+  .bars{gap:3px}
+  .bar:after{display:none}
+}
+@media print{
+  .nav,.presets,.secondary-button{display:none}
+  .panel{display:block}
+  .card{box-shadow:none;break-inside:avoid}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+  <div>
+    <p class="eyebrow">Safety Intelligence · Executive objective design</p>
+    <h1>From GPRI to decisions executives can own</h1>
+    <p class="subtitle">Stress test the limitations of a weighted CRS score, then replace the single-index view with measurable objectives for priority operational risks.</p>
+  </div>
+  <aside class="principle">
+    <strong>The replacement is not another index.</strong>
+    <p>Harm, critical-control performance and evidence quality remain separate. Executives see where action is needed and where the evidence is insufficient.</p>
+  </aside>
+</header>
+
+<nav class="nav" aria-label="Workshop sections">
+  <button class="active" data-tab="stress" aria-selected="true">1 · Stress test GPRI</button>
+  <button data-tab="diagnose" aria-selected="false">2 · Diagnose the shortcomings</button>
+  <button data-tab="replacement" aria-selected="false">3 · Replacement scorecard</button>
+</nav>
+
+<section id="stress" class="panel active">
+  <article class="card">
+    <span class="section-number">Stress test 01</span>
+    <h2>The score can improve when the operation does not</h2>
+    <p class="muted">Change the CRS capture assumption while leaving the hypothetical operational control performance untouched. Then change control performance and observe that GPRI does not respond.</p>
+
+    <div class="presets" aria-label="Stress-test scenarios">
+      <button class="secondary-button" data-preset="less">Less CRS capture</button>
+      <button class="secondary-button" data-preset="more">More CRS capture</button>
+      <button class="secondary-button" data-preset="controls">Stronger controls, same GPRI</button>
+      <button class="secondary-button" data-preset="reset">Reset example</button>
+    </div>
+
+    <div class="grid-4">
+      <div class="control">
+        <label for="riskBudget">Scenario risk budget <output id="riskBudgetOut"></output></label>
+        <input id="riskBudget" type="range" min="5" max="50" step="1" value="10">
+      </div>
+      <div class="control">
+        <label for="weightedObservations">Underlying weighted observations <output id="weightedObservationsOut"></output></label>
+        <input id="weightedObservations" type="range" min="0" max="80" step="1" value="12">
+      </div>
+      <div class="control">
+        <label for="crsCapture">Observations captured through CRS <output id="crsCaptureOut"></output></label>
+        <input id="crsCapture" type="range" min="50" max="150" step="1" value="100">
+      </div>
+      <div class="control">
+        <label for="controlPerformance">Hypothetical control performance <output id="controlPerformanceOut"></output></label>
+        <input id="controlPerformance" type="range" min="0" max="100" step="5" value="65">
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:16px">
+      <section class="metric">
+        <span class="metric-label">GPRI calculation</span>
+        <strong class="metric-value" id="gpriValue">1.20</strong>
+        <span id="gpriBand" class="status action">Above the 1.00 trigger</span>
+        <div class="meter" role="img" aria-label="GPRI scale from zero to three, with the methodology threshold at one">
+          <div class="meter-fill warning" id="gpriFill"></div>
+          <div class="threshold"></div>
+        </div>
+        <div class="axis"><span>0</span><span>1.00 trigger</span><span>2.00</span><span>3.00+</span></div>
+        <p class="formula" id="gpriFormula"></p>
+      </section>
+
+      <section class="metric">
+        <span class="metric-label">Independent operational evidence</span>
+        <strong class="metric-value" id="controlValue">65%</strong>
+        <span class="status neutral">Not used in the GPRI calculation</span>
+        <div class="meter" role="img" aria-label="Hypothetical critical-control performance">
+          <div class="meter-fill control-fill" id="controlFill"></div>
+        </div>
+        <div class="axis"><span>0%</span><span>50%</span><span>100%</span></div>
+        <p class="formula">This slider represents control evidence that must be obtained separately. It is not derived from GPRI.</p>
+      </section>
+    </div>
+
+    <div class="callout">
+      <strong>Executive interpretation</strong>
+      <p id="stressConclusion"></p>
+    </div>
+    <p class="note">Simplified hypothetical model using the supplied GPRI structure: captured weighted risk units divided by a risk budget. Values above 3.00 are capped visually, not in the calculation.</p>
+  </article>
+
+  <article class="card">
+    <span class="section-number">Stress test 02</span>
+    <h2>Accumulation can dilute a recent deterioration</h2>
+    <p class="muted">Assuming equal monthly risk budgets, the current-month ratio can rise while the accumulated year-to-date ratio remains below 1.00. The monthly ratios below illustrate dilution; they are not additional official GPRI triggers.</p>
+
+    <div class="grid-3">
+      <div class="control">
+        <label for="priorMonths">Prior months <output id="priorMonthsOut"></output></label>
+        <input id="priorMonths" type="range" min="1" max="11" step="1" value="9">
+      </div>
+      <div class="control">
+        <label for="priorRatio">Average prior-month ratio <output id="priorRatioOut"></output></label>
+        <input id="priorRatio" type="range" min="0.2" max="2.2" step="0.05" value="0.8">
+      </div>
+      <div class="control">
+        <label for="currentRatio">Current-month ratio <output id="currentRatioOut"></output></label>
+        <input id="currentRatio" type="range" min="0.2" max="3" step="0.05" value="1.6">
+      </div>
+    </div>
+
+    <div class="mini-grid">
+      <div class="mini-stat"><strong id="currentMonthStat">1.60</strong><span>Current-month ratio</span></div>
+      <div class="mini-stat"><strong id="ytdStat">0.88</strong><span>Accumulated year-to-date ratio</span></div>
+      <div class="mini-stat"><strong id="dilutionStat">0.72</strong><span>Current month less accumulated ratio</span></div>
+    </div>
+
+    <div class="chart-layout">
+      <div class="y-labels" aria-hidden="true"><span>3.0</span><span>2.0</span><span>1.0</span><span>0</span></div>
+      <div class="chart-frame">
+        <div class="threshold-line"><span>1.00 monthly reference</span></div>
+        <div id="monthBars" class="bars" role="img" aria-label="Monthly ratios generated by the sliders"></div>
+      </div>
+    </div>
+    <p class="note">Horizontal axis: month number, ending with the current month. Vertical axis: monthly ratio from 0 to 3. Hover or focus a bar for its value.</p>
+    <div class="callout warning">
+      <strong>Design consequence</strong>
+      <p id="accumulationConclusion"></p>
+    </div>
+    <p class="note">Data source: hypothetical values generated by the three sliders. Equal monthly risk budgets are assumed solely to demonstrate accumulation.</p>
+  </article>
+</section>
+
+<section id="diagnose" class="panel">
+  <article class="card">
+    <span class="section-number">Decision relevance</span>
+    <h2>Six shortcomings that affect executive use</h2>
+    <p class="muted">The central problem is not whether GPRI can be calculated. It is whether its movement gives a defensible basis for judging safety performance.</p>
+
+    <div class="failure-grid">
+      <section class="failure">
+        <h3>1. Reporting can move the score</h3>
+        <p>More reporting can raise GPRI. Less reporting can lower it. Flight normalization does not correct reporting behaviour, missing data or classification changes.</p>
+      </section>
+      <section class="failure">
+        <h3>2. Critical controls are not measured</h3>
+        <p>A lower score does not demonstrate that a required control existed, was available, was used or performed as intended.</p>
+      </section>
+      <section class="failure">
+        <h3>3. The denominator is not universal</h3>
+        <p>Flight volume does not provide the same exposure context for ground movements, maintenance tasks, contractor work or cabin turbulence.</p>
+      </section>
+      <section class="failure">
+        <h3>4. Accumulation can delay recognition</h3>
+        <p>Earlier months can dilute recent deterioration, while the annual reset creates a discontinuity that is unrelated to operational improvement.</p>
+      </section>
+      <section class="failure">
+        <h3>5. Catastrophic prediction is not established</h3>
+        <p>The supplied methodology does not demonstrate that the weighted score has been validated as an estimate of catastrophic-event probability.</p>
+      </section>
+      <section class="failure">
+        <h3>6. Ownership is difficult to assign</h3>
+        <p>A blended score does not tell an accountable operational executive which task, exposure or critical control must change.</p>
+      </section>
+    </div>
+
+    <div class="callout">
+      <strong>Appropriate interim role for GPRI</strong>
+      <p>Use it as a CRS-weighted signal that directs analysts toward review questions. Do not use it alone to declare safety performance acceptable or to establish an executive improvement target.</p>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2>Non-negotiable rules for the replacement</h2>
+    <ol class="rule-list">
+      <li>Each objective must belong to a defined operational risk and an accountable operational executive.</li>
+      <li>The primary performance measure must test a defined control or operational decision point.</li>
+      <li>Harm outcomes remain visible so that good control scores can be challenged by contradictory outcomes.</li>
+      <li>Evidence coverage and unknown results are gates, not numbers subtracted from a confidence score.</li>
+      <li>Insufficient evidence cannot be presented as green performance.</li>
+      <li>Action completion is not effectiveness. Verification requires subsequent operational evidence.</li>
+      <li>Statuses are not averaged. One domain cannot compensate mathematically for an unresolved weakness elsewhere.</li>
+    </ol>
+  </article>
+</section>
+
+<section id="replacement" class="panel">
+  <article class="card">
+    <div class="detail-head">
+      <div>
+        <span class="section-number">Proposed executive view</span>
+        <h2>Executive Safety Goals</h2>
+        <p class="muted">A corporate objective supported by a small number of risk-specific objectives. No overall safety score is calculated.</p>
+      </div>
+      <span class="pill-note">Illustrative workshop data</span>
+    </div>
+
+    <div class="objective-banner">
+      <span class="metric-label">Corporate safety objective</span>
+      <p>Improve control of priority operational safety risks, with verified evidence that corrective changes work.</p>
+    </div>
+
+    <div class="presets" aria-label="Executive scorecard examples">
+      <button class="secondary-button active" data-scenario="current">Show mixed-status example</button>
+      <button class="secondary-button" data-scenario="ontrack">Show all-on-track example</button>
+    </div>
+
+    <div id="overallBanner" class="overall">
+      <div>
+        <h3 id="overallTitle"></h3>
+        <p id="overallText"></p>
+      </div>
+      <div class="risk-count" id="overallCounts"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Priority risk and owner</th>
+            <th>Harm observed</th>
+            <th>Control against objective</th>
+            <th>Evidence</th>
+            <th>Executive conclusion</th>
+          </tr>
+        </thead>
+        <tbody id="riskRows"></tbody>
+      </table>
+    </div>
+    <p class="note">Select a risk to inspect its objective and decision. Control rates are workshop illustrations, not WestJet results.</p>
+  </article>
+
+  <article class="card">
+    <div class="detail-head">
+      <div>
+        <span class="section-number" id="selectedDomain"></span>
+        <h2 id="selectedRisk"></h2>
+        <p class="muted" id="selectedDefinition"></p>
+      </div>
+      <span id="selectedStatus" class="status"></span>
+    </div>
+
+    <div class="detail-grid">
+      <section class="detail-item">
+        <h3>Harm signal</h3>
+        <p id="selectedHarm"></p>
+      </section>
+      <section class="detail-item">
+        <h3>Critical-control result</h3>
+        <p id="selectedControl"></p>
+      </section>
+      <section class="detail-item">
+        <h3>Evidence gate</h3>
+        <p id="selectedEvidence"></p>
+      </section>
+    </div>
+
+    <div class="decision">
+      <strong>Required management response</strong>
+      <p id="selectedDecision"></p>
+    </div>
+    <p class="note" style="margin-top:12px"><strong>Effectiveness check:</strong> <span id="selectedEffectiveness"></span></p>
+    <p class="note"><strong>Required operational coverage:</strong> <span id="selectedCoverageScope"></span></p>
+  </article>
+
+  <article class="card">
+    <span class="section-number">Objective builder</span>
+    <h2>Workshop one risk-specific objective</h2>
+    <p class="muted">Edit the selected row. Targets are entered explicitly; the tool does not invent a percentage reduction. Baselines and thresholds must be approved before executive use.</p>
+
+    <div class="workshop-grid">
+      <div class="field">
+        <label for="workshopRisk">Priority risk</label>
+        <select id="workshopRisk"></select>
+      </div>
+      <div class="field">
+        <label for="objectivePeriod">Objective period</label>
+        <select id="objectivePeriod">
+          <option>Q1 2027</option>
+          <option>Q2 2027</option>
+          <option selected>FY 2027</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="baselineInput">Baseline per 100, optional</label>
+        <input id="baselineInput" type="number" min="0" max="100" step="0.1">
+        <span class="hint">Leave blank if a defensible baseline has not been established.</span>
+      </div>
+      <div class="field">
+        <label for="observationsInput">Assessable opportunities</label>
+        <input id="observationsInput" type="number" min="0" step="1">
+      </div>
+      <div class="field">
+        <label for="failuresInput">Control failures</label>
+        <input id="failuresInput" type="number" min="0" step="1">
+      </div>
+      <div class="field">
+        <label for="targetInput">Workshop target per 100</label>
+        <input id="targetInput" type="number" min="0" max="100" step="0.1">
+        <span class="hint">Maximum acceptable result for this exercise, not an approved WestJet tolerance.</span>
+      </div>
+      <div class="field">
+        <label for="coverageInput">Planned coverage achieved, %</label>
+        <input id="coverageInput" type="number" min="0" max="100" step="1">
+      </div>
+      <div class="field">
+        <label for="unknownInput">Unable to determine, %</label>
+        <input id="unknownInput" type="number" min="0" max="100" step="1">
+        <span class="hint">Unknown results are shown separately, not treated as passes.</span>
+      </div>
+      <div class="field">
+        <label for="harmSignalInput">Harm signal</label>
+        <select id="harmSignalInput">
+          <option value="stable">No adverse harm signal in this scenario</option>
+          <option value="adverse">Adverse harm signal requiring investigation</option>
+        </select>
+      </div>
+    </div>
+
+    <p id="inputError" class="error" aria-live="polite"></p>
+
+    <div class="draft-objective">
+      <strong>Draft objective wording</strong>
+      <p id="objectiveWording"></p>
+    </div>
+
+    <div class="grid-2" style="margin-top:16px">
+      <section>
+        <h3>Workshop evidence gate</h3>
+        <ul class="rule-list">
+          <li>At least one assessable opportunity.</li>
+          <li>At least 90% of the planned coverage.</li>
+          <li>No more than 10% unable to determine.</li>
+          <li>Failures cannot exceed assessable opportunities.</li>
+        </ul>
+        <p class="note">These thresholds demonstrate the reasoning only. WestJet must approve context-specific coverage and confidence requirements.</p>
+      </section>
+      <section>
+        <h3>Management status rules</h3>
+        <ol class="rule-list">
+          <li><strong>Investigate mismatch:</strong> adverse harm contradicts or challenges the control evidence.</li>
+          <li><strong>Insufficient evidence:</strong> measurement cannot support a defensible conclusion.</li>
+          <li><strong>Action required:</strong> sufficient evidence shows the control result is outside the stated target.</li>
+          <li><strong>On track:</strong> the stated objective is met with adequate evidence and no adverse harm signal.</li>
+        </ol>
+      </section>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2>How this replaces the single executive number</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Executive question</th>
+            <th>Evidence presented</th>
+            <th>Expected management response</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>What harm occurred?</td>
+            <td>Relevant outcomes, severity and appropriate exposure measures.</td>
+            <td>Investigate adverse patterns rather than inferring safety from small counts.</td>
+          </tr>
+          <tr>
+            <td>Are critical controls working?</td>
+            <td>Control performance at a defined operational decision point.</td>
+            <td>Change the work, control or resources when performance misses the objective.</td>
+          </tr>
+          <tr>
+            <td>Can we trust the result?</td>
+            <td>Coverage, unknowns, sampling limitations and contradictory evidence.</td>
+            <td>Withhold a green conclusion and correct evidence gaps.</td>
+          </tr>
+          <tr>
+            <td>Did the response work?</td>
+            <td>Subsequent control and harm evidence after the change.</td>
+            <td>Reopen or redirect work when implementation does not improve performance.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>Overall status is a management conclusion, not a risk score</strong>
+      <p>Any unresolved action or investigation prevents an all-on-track conclusion. Any evidence gap remains explicitly visible. Strong results in one domain cannot hide weakness in another.</p>
+    </div>
+  </article>
+</section>
+
+<footer class="footer">
+  <p><strong>Use restriction:</strong> Every value is hypothetical and intended for design discussion only. It is not a WestJet result, approved target, sampling standard or statement of operational risk.</p>
+  <p><strong>GPRI reference:</strong> <cite>Group Predictive Risk Index (GPRI) Methodology Overview</cite>, Rev. 000, 9 February 2023, supplied methodology. The stress tests simplify that model to expose its executive-use limitations.</p>
+</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const numberFormat = (value, digits = 1) => Number(value).toLocaleString("en-CA", {
+  minimumFractionDigits: digits,
+  maximumFractionDigits: digits
+});
+const asNumber = id => {
+  const raw = $(id).value;
+  return raw === "" ? NaN : Number(raw);
+};
+
+document.querySelectorAll(".nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".nav button").forEach(item => {
+      item.classList.remove("active");
+      item.setAttribute("aria-selected", "false");
+    });
+    document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
+    button.classList.add("active");
+    button.setAttribute("aria-selected", "true");
+    $(button.dataset.tab).classList.add("active");
+  });
+});
+
+const stressIds = ["riskBudget", "weightedObservations", "crsCapture", "controlPerformance"];
+stressIds.forEach(id => $(id).addEventListener("input", updateStress));
+
+function updateStress() {
+  const budget = +$("riskBudget").value;
+  const observations = +$("weightedObservations").value;
+  const capture = +$("crsCapture").value;
+  const controls = +$("controlPerformance").value;
+  const capturedUnits = observations * capture / 100;
+  const gpri = budget > 0 ? capturedUnits / budget : 0;
+
+  $("riskBudgetOut").textContent = numberFormat(budget, 0);
+  $("weightedObservationsOut").textContent = numberFormat(observations, 0);
+  $("crsCaptureOut").textContent = capture + "%";
+  $("controlPerformanceOut").textContent = controls + "%";
+  $("gpriValue").textContent = numberFormat(gpri, 2);
+  $("controlValue").textContent = controls + "%";
+  $("controlFill").style.width = controls + "%";
+  $("gpriFill").style.width = Math.min(100, gpri / 3 * 100) + "%";
+  $("gpriFill").classList.toggle("warning", gpri > 1);
+
+  const band = $("gpriBand");
+  if (gpri > 2) {
+    band.className = "status action";
+    band.textContent = "Above 2.00";
+  } else if (gpri > 1) {
+    band.className = "status action";
+    band.textContent = "Above the 1.00 trigger";
+  } else {
+    band.className = "status neutral";
+    band.textContent = "Within methodology band";
+  }
+
+  $("gpriFormula").textContent =
+    numberFormat(capturedUnits, 1) + " captured units ÷ " +
+    numberFormat(budget, 0) + " risk budget = " + numberFormat(gpri, 2);
+
+  let conclusion;
+  if (capture < 100 && controls < 60) {
+    conclusion = "Lower CRS capture has reduced GPRI even though hypothetical control performance remains weak. The score must not be interpreted as proof of operational improvement.";
+  } else if (capture > 100) {
+    conclusion = "More captured observations have raised GPRI without changing hypothetical control performance. This could reflect improved reporting rather than a less safe operation.";
+  } else if (controls >= 85 && gpri > 1) {
+    conclusion = "Control performance improved, but GPRI did not move. The score cannot substitute for direct evidence that critical controls work.";
+  } else if (gpri <= 1 && controls < 60) {
+    conclusion = "GPRI is within the methodology band while hypothetical control performance is weak. A result below 1.00 is not, by itself, assurance that risk is controlled.";
+  } else {
+    conclusion = "GPRI can prompt investigation, but an executive still needs operational harm, control performance and evidence coverage before judging performance.";
+  }
+  $("stressConclusion").textContent = conclusion;
+}
+
+document.querySelectorAll("[data-preset]").forEach(button => {
+  button.addEventListener("click", () => {
+    const preset = button.dataset.preset;
+    $("riskBudget").value = 10;
+    $("weightedObservations").value = 12;
+    $("crsCapture").value = 100;
+    $("controlPerformance").value = 65;
+    if (preset === "less") $("crsCapture").value = 65;
+    if (preset === "more") $("crsCapture").value = 135;
+    if (preset === "controls") $("controlPerformance").value = 90;
+    updateStress();
+  });
+});
+
+["priorMonths", "priorRatio", "currentRatio"].forEach(id => $(id).addEventListener("input", updateAccumulation));
+
+function updateAccumulation() {
+  const months = +$("priorMonths").value;
+  const prior = +$("priorRatio").value;
+  const current = +$("currentRatio").value;
+  const ytd = (months * prior + current) / (months + 1);
+  const dilution = current - ytd;
+
+  $("priorMonthsOut").textContent = months;
+  $("priorRatioOut").textContent = numberFormat(prior, 2);
+  $("currentRatioOut").textContent = numberFormat(current, 2);
+  $("currentMonthStat").textContent = numberFormat(current, 2);
+  $("ytdStat").textContent = numberFormat(ytd, 2);
+  $("dilutionStat").textContent = numberFormat(dilution, 2);
+
+  const bars = $("monthBars");
+  bars.innerHTML = "";
+  const values = Array(months).fill(prior).concat(current);
+
+  values.forEach((value, index) => {
+    const bar = document.createElement("div");
+    const isCurrent = index === values.length - 1;
+    bar.className = "bar" + (isCurrent ? " current" : "");
+    bar.style.height = Math.max(2, Math.min(100, value / 3 * 100)) + "%";
+    bar.dataset.value = numberFormat(value, 2);
+    bar.dataset.tip = (isCurrent ? "Current month" : "Month " + (index + 1)) + ": " + numberFormat(value, 2);
+    bar.tabIndex = 0;
+    const label = document.createElement("span");
+    label.className = "bar-label";
+    label.textContent = isCurrent ? "Now" : index + 1;
+    bar.appendChild(label);
+    bars.appendChild(bar);
+  });
+
+  $("accumulationConclusion").textContent = current > 1 && ytd <= 1
+    ? "The current-month ratio is above 1.00 while the accumulated result remains at or below 1.00. Earlier results are masking the latest deterioration."
+    : current > prior
+      ? "The latest ratio is higher than the prior-month average. The accumulated result shows how much of that change remains visible after dilution."
+      : "This scenario does not show recent deterioration being hidden. Adjust the current-month ratio above 1.00 to test the dilution effect.";
+}
+
+const initialRisks = [
+  {
+    id: "ground",
+    domain: "Airports",
+    risk: "Worker or aircraft contact during ground movements",
+    owner: "Airports operational executive",
+    measure: "Eligible movements proceeding without required clearance",
+    definition: "Control test: movement must not proceed beyond the defined decision point until the required clearance has been obtained.",
+    baseline: 6.0,
+    observations: 250,
+    failures: 7,
+    target: 2.0,
+    coverage: 100,
+    unknown: 0,
+    harmSignal: "stable",
+    harmStable: "No serious harm recorded in this illustrative period.",
+    harmAdverse: "Relevant worker injury or aircraft-damage outcomes have increased in this illustrative scenario.",
+    action: "Determine why movements continue without clearance and assign station and contractor follow-up.",
+    effectiveness: "Repeat comparable observations after the operational change. Closing an action is not evidence that clearance behaviour improved.",
+    coverageScope: "Comparable station, shift and contractor coverage, including higher-exposure operations."
+  },
+  {
+    id: "maintenance",
+    domain: "Technical Operations",
+    risk: "Aircraft released with a critical maintenance error",
+    owner: "Technical Operations executive",
+    measure: "Critical release-control steps not completed as defined",
+    definition: "Control test: each required verification must be complete and supported by evidence before the aircraft is released.",
+    baseline: null,
+    observations: 80,
+    failures: 0,
+    target: 0,
+    coverage: 70,
+    unknown: 5,
+    harmSignal: "stable",
+    harmStable: "No serious harm recorded in this illustrative period.",
+    harmAdverse: "A relevant maintenance-related serious outcome has occurred in this illustrative scenario.",
+    action: "Restore missing operational coverage before declaring release-control performance acceptable.",
+    effectiveness: "After closing coverage gaps, repeat the assessment across comparable shifts and verify that identified control changes remain effective.",
+    coverageScope: "Day and night shifts, applicable fleets, maintenance locations and contracted maintenance activity."
+  },
+  {
+    id: "cabin",
+    domain: "Inflight",
+    risk: "Serious cabin injury during turbulence",
+    owner: "Inflight operational executive",
+    measure: "Required cabin-securement action not taken at the defined trigger",
+    definition: "Control test: required cabin-securement action must occur at the defined turbulence decision point.",
+    baseline: 3.0,
+    observations: 220,
+    failures: 2,
+    target: 1.0,
+    coverage: 95,
+    unknown: 3,
+    harmSignal: "adverse",
+    harmStable: "No adverse injury trend in this illustrative period.",
+    harmAdverse: "The cabin injury rate has increased in this illustrative period, despite the displayed control result.",
+    action: "Investigate the mismatch between injury outcomes and control performance. Challenge the control selection, measurement and unmeasured exposure.",
+    effectiveness: "Evaluate subsequent injury and control evidence together. Do not claim success solely because the procedural control measure meets its target.",
+    coverageScope: "Relevant routes, fleets, seasons, turbulence exposure and phases of flight."
+  }
+];
+
+function copyRisks(source) {
+  return source.map(risk => ({...risk}));
+}
+
+let risks = copyRisks(initialRisks);
+let selectedRiskId = "ground";
+let objectivePeriod = "FY 2027";
+
+function getRisk(id = selectedRiskId) {
+  return risks.find(risk => risk.id === id);
+}
+
+function controlRate(risk) {
+  if (!Number.isFinite(risk.observations) || risk.observations <= 0) return NaN;
+  if (!Number.isFinite(risk.failures) || risk.failures < 0 || risk.failures > risk.observations) return NaN;
+  return risk.failures / risk.observations * 100;
+}
+
+function evidencePass(risk) {
+  return Number.isFinite(risk.observations) &&
+    risk.observations > 0 &&
+    Number.isFinite(risk.coverage) &&
+    risk.coverage >= 90 && risk.coverage <= 100 &&
+    Number.isFinite(risk.unknown) &&
+    risk.unknown >= 0 && risk.unknown <= 10 &&
+    Number.isFinite(controlRate(risk));
+}
+
+function validInputs(risk) {
+  return Number.isFinite(risk.observations) && risk.observations >= 0 &&
+    Number.isFinite(risk.failures) && risk.failures >= 0 && risk.failures <= risk.observations &&
+    Number.isFinite(risk.coverage) && risk.coverage >= 0 && risk.coverage <= 100 &&
+    Number.isFinite(risk.unknown) && risk.unknown >= 0 && risk.unknown <= 100 &&
+    Number.isFinite(risk.target) && risk.target >= 0 && risk.target <= 100 &&
+    (risk.baseline === null || (Number.isFinite(risk.baseline) && risk.baseline >= 0 && risk.baseline <= 100));
+}
+
+function riskStatus(risk) {
+  if (!validInputs(risk)) {
+    return {key: "insufficient", label: "Check objective inputs"};
+  }
+  if (risk.harmSignal === "adverse") {
+    return {key: "investigate", label: "Investigate mismatch"};
+  }
+  if (!evidencePass(risk)) {
+    return {key: "insufficient", label: "Insufficient evidence"};
+  }
+  if (controlRate(risk) > risk.target) {
+    return {key: "action", label: "Action required"};
+  }
+  return {key: "ontrack", label: "On track"};
+}
+
+function displayRate(risk) {
+  const rate = controlRate(risk);
+  return Number.isFinite(rate) ? numberFormat(rate, 1) : "Not assessable";
+}
+
+function displayTarget(risk) {
+  return Number.isFinite(risk.target) ? numberFormat(risk.target, 1) : "Not set";
+}
+
+function statusClass(key) {
+  return key === "action" ? "action" : key === "investigate" ? "investigate" : key === "ontrack" ? "ontrack" : "insufficient";
+}
+
+function decisionFor(risk, status) {
+  const owner = risk.owner;
+  if (status.key === "investigate") {
+    return owner + ": " + risk.action + " The harm signal requires investigation even if the control measure meets its target.";
+  }
+  if (status.key === "insufficient") {
+    if (!validInputs(risk)) {
+      return owner + ": Correct the objective inputs before drawing a performance conclusion. Failures cannot exceed opportunities, and coverage and unknown percentages must be between 0 and 100.";
+    }
+    return owner + ": Do not declare acceptable performance. " + risk.action +
+      " Current workshop inputs show " + risk.coverage + "% planned coverage and " + risk.unknown + "% unable to determine.";
+  }
+  if (status.key === "action") {
+    return owner + ": " + risk.action + " The observed control failure rate is " + displayRate(risk) +
+      " per 100, above the workshop target of " + displayTarget(risk) + " per 100.";
+  }
+  return owner + ": Maintain the control and monitoring plan, complete the effectiveness review and continue checking harm and coverage for contradictory evidence.";
+}
+
+function objectiveFor(risk) {
+  const evidenceClause = " Results must achieve at least 90% of the planned operational coverage, keep unknown results at or below 10%, report relevant harm separately and include an effectiveness review.";
+  const ownerClause = " Accountable owner: " + risk.owner + ".";
+
+  if (risk.baseline === null || !Number.isFinite(risk.baseline)) {
+    return "By " + objectivePeriod + ", establish and validate a representative baseline for “" + risk.measure +
+      "” before committing to a numerical improvement target." + evidenceClause + ownerClause;
+  }
+
+  return "By " + objectivePeriod + ", reduce “" + risk.measure + "” from the " +
+    numberFormat(risk.baseline, 1) + " per 100 baseline to no more than " + displayTarget(risk) +
+    " per 100 assessable opportunities." + evidenceClause + ownerClause;
+}
+
+function renderOverall() {
+  const statuses = risks.map(risk => riskStatus(risk).key);
+  const actionCount = statuses.filter(value => value === "action").length;
+  const investigationCount = statuses.filter(value => value === "investigate").length;
+  const insufficientCount = statuses.filter(value => value === "insufficient").length;
+  const onTrackCount = statuses.filter(value => value === "ontrack").length;
+
+  const banner = $("overallBanner");
+  banner.className = "overall";
+
+  if (actionCount + investigationCount > 0) {
+    $("overallTitle").textContent = "Executive action required";
+    $("overallText").textContent = "Resolve the rows requiring action or investigation. Other favourable results cannot offset an unresolved priority-risk weakness.";
+  } else if (insufficientCount > 0) {
+    banner.classList.add("incomplete");
+    $("overallTitle").textContent = "Assessment incomplete";
+    $("overallText").textContent = "No current action or investigation flag is shown, but insufficient evidence prevents an all-on-track conclusion.";
+  } else {
+    banner.classList.add("good");
+    $("overallTitle").textContent = "Selected objectives are on track";
+    $("overallText").textContent = "This means the stated objectives are met under the displayed workshop rules. It does not mean that the operation is safe or free from catastrophic risk.";
+  }
+
+  $("overallCounts").textContent =
+    actionCount + " action · " + investigationCount + " investigation · " +
+    insufficientCount + " insufficient evidence · " + onTrackCount + " on track";
+}
+
+function renderRows() {
+  const body = $("riskRows");
+  body.innerHTML = "";
+
+  risks.forEach(risk => {
+    const status = riskStatus(risk);
+    const row = document.createElement("tr");
+    row.setAttribute("aria-selected", risk.id === selectedRiskId ? "true" : "false");
+
+    const cells = [
+      {
+        label: "Priority risk",
+        html: '<button class="risk-button" data-risk="' + risk.id + '"><span class="domain">' + risk.domain + '</span>' +
+          risk.risk + '<span class="owner">Owner: ' + risk.owner + '</span></button>'
+      },
+      {
+        label: "Harm",
+        text: risk.harmSignal === "adverse" ? risk.harmAdverse : risk.harmStable
+      },
+      {
+        label: "Control",
+        html: '<span class="number">' + displayRate(risk) + '</span> failures per 100<br>Target ≤ ' + displayTarget(risk)
+      },
+      {
+        label: "Evidence",
+        text: risk.coverage + "% planned coverage; " + risk.unknown + "% unable to determine"
+      },
+      {
+        label: "Conclusion",
+        html: '<span class="status ' + statusClass(status.key) + '">' + status.label + '</span>'
+      }
+    ];
+
+    cells.forEach(cell => {
+      const td = document.createElement("td");
+      td.dataset.label = cell.label;
+      if (cell.html) td.innerHTML = cell.html;
+      else td.textContent = cell.text;
+      row.appendChild(td);
+    });
+
+    body.appendChild(row);
+  });
+
+  body.querySelectorAll("[data-risk]").forEach(button => {
+    button.addEventListener("click", () => selectRisk(button.dataset.risk));
+  });
+}
+
+function renderSelectedDetail() {
+  const risk = getRisk();
+  const status = riskStatus(risk);
+
+  $("selectedDomain").textContent = risk.domain;
+  $("selectedRisk").textContent = risk.risk;
+  $("selectedDefinition").textContent = risk.definition;
+  $("selectedStatus").className = "status " + statusClass(status.key);
+  $("selectedStatus").textContent = status.label;
+  $("selectedHarm").textContent = risk.harmSignal === "adverse" ? risk.harmAdverse : risk.harmStable;
+
+  $("selectedControl").textContent = Number.isFinite(controlRate(risk))
+    ? risk.failures + " failures in " + risk.observations + " assessable opportunities: " +
+      displayRate(risk) + " per 100. Workshop target: no more than " + displayTarget(risk) + " per 100."
+    : "The control rate cannot be calculated from the current inputs.";
+
+  $("selectedEvidence").textContent = risk.coverage + "% planned coverage and " + risk.unknown +
+    "% unable to determine. " + (evidencePass(risk) ? "The illustrative evidence gate is met." : "The illustrative evidence gate is not met.");
+
+  $("selectedDecision").textContent = decisionFor(risk, status);
+  $("selectedEffectiveness").textContent = risk.effectiveness;
+  $("selectedCoverageScope").textContent = risk.coverageScope;
+  $("objectiveWording").textContent = objectiveFor(risk);
+
+  const validationMessage = !validInputs(risk)
+    ? "Check the selected objective: ensure failures do not exceed opportunities and all percentage inputs are between 0 and 100."
+    : "";
+  $("inputError").textContent = validationMessage;
+}
+
+function renderReplacement() {
+  renderOverall();
+  renderRows();
+  renderSelectedDetail();
+}
+
+function selectRisk(id) {
+  selectedRiskId = id;
+  $("workshopRisk").value = id;
+  syncWorkshop();
+  renderReplacement();
+}
+
+function setInputValue(id, value) {
+  $(id).value = value === null || !Number.isFinite(value) ? "" : value;
+}
+
+function syncWorkshop() {
+  const risk = getRisk();
+  $("objectivePeriod").value = objectivePeriod;
+  setInputValue("baselineInput", risk.baseline);
+  setInputValue("observationsInput", risk.observations);
+  setInputValue("failuresInput", risk.failures);
+  setInputValue("targetInput", risk.target);
+  setInputValue("coverageInput", risk.coverage);
+  setInputValue("unknownInput", risk.unknown);
+  $("harmSignalInput").value = risk.harmSignal;
+}
+
+risks.forEach(risk => {
+  const option = document.createElement("option");
+  option.value = risk.id;
+  option.textContent = risk.domain + ": " + risk.risk;
+  $("workshopRisk").appendChild(option);
+});
+
+$("workshopRisk").addEventListener("change", event => selectRisk(event.target.value));
+$("objectivePeriod").addEventListener("change", event => {
+  objectivePeriod = event.target.value;
+  renderSelectedDetail();
+});
+
+[
+  ["baselineInput", "baseline", true],
+  ["observationsInput", "observations", false],
+  ["failuresInput", "failures", false],
+  ["targetInput", "target", false],
+  ["coverageInput", "coverage", false],
+  ["unknownInput", "unknown", false]
+].forEach(([id, property, nullable]) => {
+  $(id).addEventListener("input", () => {
+    const value = asNumber(id);
+    getRisk()[property] = nullable && $(id).value === "" ? null : value;
+    renderReplacement();
+  });
+});
+
+$("harmSignalInput").addEventListener("change", event => {
+  getRisk().harmSignal = event.target.value;
+  renderReplacement();
+});
+
+document.querySelectorAll("[data-scenario]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-scenario]").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+
+    if (button.dataset.scenario === "current") {
+      risks = copyRisks(initialRisks);
+    } else {
+      risks = copyRisks(initialRisks);
+      const ground = risks.find(risk => risk.id === "ground");
+      const maintenance = risks.find(risk => risk.id === "maintenance");
+      const cabin = risks.find(risk => risk.id === "cabin");
+      ground.failures = 4;
+      maintenance.coverage = 100;
+      maintenance.unknown = 0;
+      cabin.harmSignal = "stable";
+    }
+    syncWorkshop();
+    renderReplacement();
+  });
+});
+
+updateStress();
+updateAccumulation();
+syncWorkshop();
+renderReplacement();
+</script>
+</body>
+</html>
