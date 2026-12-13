@@ -13,4 +13,4 @@ Interactive tools for stress-testing the GPRI and building executive safety obje
 | --- | --- |
 | `GPRI-Stress-Test-and-Executive-Safety-Objective-Builder.html` | Stress test + executive safety objective builder |
 | `Where-the-GPRI-breaks-six-failure-modes.html` | Six failure modes write-up |
-| `GPRI Methodology Overview - Revision 000 09FEB2023.pdf` | Methodology reference |
+| `GPRI-Methodology-Overview-Revision-000-09FEB2023.pdf` | Methodology reference |
