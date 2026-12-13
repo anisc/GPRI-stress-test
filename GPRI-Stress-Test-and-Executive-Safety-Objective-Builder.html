@@ -452,7 +452,9 @@
       position: absolute;
       left: 44px;
       right: 12px;
-      bottom: calc(28px + 50%);
+      /* Bars are scaled 0..3 over the padding box minus the 18px/28px vertical padding,
+         so a ratio of 1.00 sits one third of the way up that area. */
+      bottom: calc(28px + (100% - 46px) / 3);
       border-top: 2px dashed rgba(201, 54, 44, .72);
       color: var(--red);
       font-size: 11px;
