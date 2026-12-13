@@ -209,6 +209,22 @@
       accent-color: var(--accent)
     }
 
+    .rangehint {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      color: var(--muted);
+    }
+
+    .rangehint.over {
+      color: var(--red)
+    }
+
+    .rangehint.under {
+      color: var(--green)
+    }
+
     select,
     input[type=number] {
       width: 100%;
@@ -914,11 +930,13 @@
           </div>
           <div class="control">
             <label for="priorRatio">Average prior-month ratio <span id="priorRatioVal"></span></label>
-            <input id="priorRatio" type="range" min="0.2" max="2.2" step="0.05" value="0.80">
+            <input id="priorRatio" type="range" min="0.2" max="3.0" step="0.05" value="0.80">
+            <div class="rangehint" id="priorRatioHint"></div>
           </div>
           <div class="control">
             <label for="currentRatio">Current-month ratio <span id="currentRatioVal"></span></label>
             <input id="currentRatio" type="range" min="0.2" max="3.0" step="0.05" value="1.60">
+            <div class="rangehint" id="currentRatioHint"></div>
           </div>
           <div class="control">
             <label>Year-to-date score <span id="ytdVal"></span></label>
@@ -1322,6 +1340,16 @@
       $('priorRatioVal').textContent = fmt(prior, 2);
       $('currentRatioVal').textContent = fmt(current, 2);
       $('ytdVal').textContent = fmt(ytd, 2);
+
+      const rateHint = (el, v) => {
+        el.className = 'rangehint ' + (v >= 1 ? 'over' : 'under');
+        el.textContent = v >= 1 ? 'At or above the 1.00 action threshold' : 'Below the 1.00 action threshold';
+      };
+      rateHint($('priorRatioHint'), prior);
+      rateHint($('currentRatioHint'), current);
+      $('priorRatioVal').style.color = prior >= 1 ? 'var(--red)' : '';
+      $('currentRatioVal').style.color = current >= 1 ? 'var(--red)' : '';
+      $('ytdVal').style.color = ytd >= 1 ? 'var(--red)' : '';
 
       const fill = Math.max(0, Math.min(100, (ytd / 1.5) * 100));
       $('ytdFill').style.width = fill + '%';
