@@ -463,19 +463,30 @@
       transform: rotate(180deg);
     }
 
-    .chart:after {
-      content: "1.00 action threshold";
+    /* Threshold line is a real element positioned in px by layoutMonthChart(),
+       so the dashed rule lands exactly on the ratio it claims. A pseudo-element
+       could not do this: its box is as tall as its label, and border-top is
+       painted at the top of that box, not at the offset you set. */
+    .chart .thr {
       position: absolute;
       left: 44px;
-      right: 12px;
-      /* Bars are scaled 0..3 over the padding box minus the 18px/28px vertical padding,
-         so a ratio of 1.00 sits one third of the way up that area. */
-      bottom: calc(28px + (100% - 46px) / 3);
+      right: 8px;
+      height: 0;
       border-top: 2px dashed rgba(201, 54, 44, .72);
+      pointer-events: none;
+    }
+
+    .chart .thr span {
+      position: absolute;
+      left: 0;
+      top: 3px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, .92);
       color: var(--red);
       font-size: 11px;
       font-weight: 900;
-      padding-top: 3px;
+      line-height: 1.2;
     }
 
     .bar {
@@ -824,6 +835,10 @@
         height: 210px;
         padding-left: 38px
       }
+
+      .chart .thr {
+        left: 38px
+      }
     }
 
     @media(max-width:420px) {
@@ -948,7 +963,9 @@
           </div>
         </div>
 
-        <div class="chart" id="monthChart" role="img" aria-label="Monthly ratio chart with action threshold"></div>
+        <div class="chart" id="monthChart" role="img" aria-label="Monthly ratio chart with action threshold">
+          <div class="thr"><span>1.00 action threshold</span></div>
+        </div>
         <p class="smallnote">Hover bars for values. Data shown here are generated from the sliders.</p>
       </div>
     </section>
@@ -1356,20 +1373,47 @@
       $('ytdFill').style.background = ytd >= 1 ? 'linear-gradient(90deg,#F08A4B,#C9362C)' : 'linear-gradient(90deg,#00A6A6,#6B3FE7)';
 
       const chart = $('monthChart');
-      chart.innerHTML = '';
+      chart.querySelectorAll('.bar').forEach(b => b.remove());
       const values = [];
       for (let i = 0; i < months; i++) values.push(prior);
       values.push(current);
-      const max = 3;
       values.forEach((v, i) => {
         const b = document.createElement('div');
         b.className = 'bar ' + (v >= 1 ? 'warn' : '');
-        b.style.height = Math.max(4, Math.min(100, (v / max) * 100)) + '%';
+        b.dataset.ratio = v;
         b.dataset.tip = 'Month ' + (i + 1) + ': ' + fmt(v, 2);
         const s = document.createElement('span');
         s.textContent = i === values.length - 1 ? 'Now' : String(i + 1);
         b.appendChild(s);
         chart.appendChild(b);
+      });
+      layoutMonthChart();
+    }
+
+    const CHART_MAX_RATIO = 3;
+
+    // Single source of truth for the chart geometry: bars and the 1.00 threshold
+    // line are both positioned from the measured plot height, in pixels.
+    function layoutMonthChart() {
+      const chart = $('monthChart');
+      if (!chart) return;
+      const cs = getComputedStyle(chart);
+      const padTop = parseFloat(cs.paddingTop) || 0;
+      const padBottom = parseFloat(cs.paddingBottom) || 0;
+      const plotH = chart.clientHeight - padTop - padBottom;
+      if (plotH <= 0) return;
+
+      const thr = chart.querySelector('.thr');
+      if (thr) {
+        // Centre the 2px rule on the 1.00 level rather than butting its bottom edge to it.
+        const ruleH = parseFloat(getComputedStyle(thr).borderTopWidth) || 0;
+        thr.style.bottom = (padBottom + plotH / CHART_MAX_RATIO - ruleH / 2) + 'px';
+      }
+
+      chart.querySelectorAll('.bar').forEach(el => {
+        const ratio = +el.dataset.ratio;
+        const px = Math.max(4, Math.min(plotH, (ratio / CHART_MAX_RATIO) * plotH));
+        el.style.height = px.toFixed(2) + 'px';
       });
     }
 
@@ -1511,6 +1555,13 @@
       updateReplacement();
     }
     updateAll();
+
+    // The chart is sized in CSS (and shrinks on narrow screens), so re-lay it out
+    // whenever its box changes, or when a hidden tab becomes visible again.
+    if (window.ResizeObserver) {
+      new ResizeObserver(layoutMonthChart).observe($('monthChart'));
+    }
+    window.addEventListener('resize', layoutMonthChart);
   </script>
 </body>
 
